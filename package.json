@@ -1,6 +1,6 @@
 {
   "name": "neu-sandbox-mcp",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "MCP server for remote sandboxes, with pluggable sandbox backends",
   "type": "module",
   "main": "./dist/index.js",

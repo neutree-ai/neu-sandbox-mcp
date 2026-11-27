@@ -75,7 +75,7 @@ describe('daytona provider', () => {
     expect(requests[0].body).toEqual({
       buildInfo: { dockerfileContent: 'FROM node:22\nENTRYPOINT ["npm","start"]\n' },
       env: {},
-      labels: { t: '1' },
+      labels: { t: '1', 'neu-sandbox-mcp.image': 'node:22' },
       public: false,
       cpu: 1,
       memory: 2,
@@ -110,13 +110,24 @@ describe('daytona provider', () => {
   it('lists by labels across pages', async () => {
     const { provider, requests } = stub((_, url) =>
       url.searchParams.get('cursor')
-        ? { body: { items: [sandbox('stopped', { id: 'b' })], nextCursor: null } }
+        ? {
+            body: {
+              items: [
+                sandbox('stopped', {
+                  id: 'b',
+                  buildInfo: undefined,
+                  labels: { t: '1', 'neu-sandbox-mcp.image': 'img:b' },
+                }),
+              ],
+              nextCursor: null,
+            },
+          }
         : { body: { items: [sandbox('started', { id: 'a' })], nextCursor: 'n' } },
     )
     const items = await provider.list({ metadata: { t: '1' } })
-    expect(items.map((s) => [s.id, s.status])).toEqual([
-      ['a', 'running'],
-      ['b', 'stopped'],
+    expect(items.map((s) => [s.id, s.status, s.image, s.metadata])).toEqual([
+      ['a', 'running', 'node:22', { t: '1' }],
+      ['b', 'stopped', 'img:b', { t: '1' }],
     ])
     expect(new URL(requests[0].url).searchParams.get('labels')).toBe('{"t":"1"}')
   })

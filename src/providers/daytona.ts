@@ -95,20 +95,30 @@ function toStatus(state: string | undefined): SandboxStatus {
   }
 }
 
-/** The image a sandbox was built from: the `FROM` of its build, else its snapshot. */
+/**
+ * The label the image is recorded under. Listings carry labels but not the
+ * build, so this is how a listed sandbox knows its image. It is kept out of the
+ * metadata callers see.
+ */
+const IMAGE_LABEL = 'neu-sandbox-mcp.image'
+
+/** The image a sandbox was built from: its label, else the `FROM` of its build, else its snapshot. */
 function imageOf(api: ApiSandbox): string | null {
+  const labelled = api.labels?.[IMAGE_LABEL]
+  if (labelled) return labelled
   const from = api.buildInfo?.dockerfileContent?.match(/^FROM\s+(\S+)/m)
   return from?.[1] ?? api.snapshot ?? null
 }
 
 function toInfo(api: ApiSandbox): SandboxInfo {
+  const { [IMAGE_LABEL]: _image, ...metadata } = api.labels ?? {}
   return {
     id: api.id,
     status: toStatus(api.state),
     image: imageOf(api),
     createdAt: api.createdAt ?? null,
     expiresAt: api.autoDestroyAt ?? null,
-    metadata: api.labels ?? {},
+    metadata,
   }
 }
 
@@ -311,7 +321,7 @@ export function createDaytonaProvider(config: DaytonaProviderConfig): SandboxPro
       const body = {
         buildInfo: { dockerfileContent: dockerfile(opts.image, opts.entrypoint) },
         env: opts.env ?? {},
-        labels: opts.metadata ?? {},
+        labels: { ...opts.metadata, [IMAGE_LABEL]: opts.image },
         public: previewMode === 'public',
         ...(config.target ? { target: config.target } : {}),
         ...(opts.resource?.cpu ? { cpu: cpuCores(opts.resource.cpu) } : {}),
