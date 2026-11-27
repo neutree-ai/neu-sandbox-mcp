@@ -35,7 +35,13 @@ describe('scopeProvider', () => {
     const { provider, sandboxes } = stubProvider()
     sandboxes.set('in', info('in', { t: '1' }))
     let gets = 0
-    const counting = { ...provider, get: (id: string) => (gets++, provider.get(id)) }
+    const counting = {
+      ...provider,
+      get: (id: string) => {
+        gets++
+        return provider.get(id)
+      },
+    }
     const scoped = scopeProvider(counting, { t: '1' })
 
     await scoped.exec('in', 'ls')
