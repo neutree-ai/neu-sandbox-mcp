@@ -275,7 +275,7 @@ export function createDaytonaProvider(config: DaytonaProviderConfig): SandboxPro
     previewMode === 'public'
       ? {
           kind: 'public',
-          websocket: false,
+          websocket: true,
           async url(id, port) {
             const r = await json<{ url: string }>('GET', `${sbx(id)}/ports/${port}/preview-url`)
             return { url: r.url }
@@ -284,7 +284,7 @@ export function createDaytonaProvider(config: DaytonaProviderConfig): SandboxPro
       : {
           kind: 'signed',
           maxSeconds: signedSeconds,
-          websocket: false,
+          websocket: true,
           async url(id, port) {
             const r = await json<{ url: string }>(
               'GET',
@@ -370,14 +370,19 @@ export function createDaytonaProvider(config: DaytonaProviderConfig): SandboxPro
 
     async exec(id, command, opts) {
       const seconds = opts?.timeoutSeconds
-      const r = await json<{ exitCode?: number; code?: number; result?: string }>(
-        'POST',
-        await toolbox(id, '/process/execute'),
-        {
+      let r: { exitCode?: number; code?: number; result?: string }
+      try {
+        r = await json('POST', await toolbox(id, '/process/execute'), {
           json: { command, cwd: opts?.cwd, envs: opts?.env, timeout: seconds },
           timeoutMs: seconds == null ? null : seconds * 1000 + requestTimeoutMs,
-        },
-      )
+        })
+      } catch (e) {
+        // Daytona kills the command at its timeout and keeps none of its output.
+        if (e instanceof DaytonaError && e.status === 408) {
+          throw new Error(`Command timed out after ${seconds}s and was killed; its output is lost`)
+        }
+        throw e
+      }
       return { stdout: r.result ?? '', stderr: '', exitCode: r.exitCode ?? r.code ?? null }
     },
 
@@ -415,10 +420,15 @@ export function createDaytonaProvider(config: DaytonaProviderConfig): SandboxPro
 
       async logs(id, commandId) {
         const { session, cmd } = splitCommandId(commandId)
-        const r = await json<{ output?: string; stdout?: string; stderr?: string }>(
+        const res = await call(
           'GET',
           await toolbox(id, `/process/session/${session}/command/${encodeURIComponent(cmd)}/logs`),
         )
+        // The log comes back as plain text; newer daemons may answer JSON with the streams split.
+        if (!(res.headers.get('content-type') ?? '').includes('application/json')) {
+          return { content: await res.text() }
+        }
+        const r = (await res.json()) as { output?: string; stdout?: string; stderr?: string }
         return { content: r.output ?? `${r.stdout ?? ''}${r.stderr ?? ''}` }
       },
 

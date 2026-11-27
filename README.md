@@ -43,7 +43,7 @@ The base tools are always there. The rest appear when the backend supports them.
 | [`nap`](https://github.com/neutree-ai/agent-platform) | any, entrypoint override | 1 hour / none | cursor | public (when configured) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [`daytona`](https://www.daytona.io) | any (built from the image), entrypoint override | 1 hour / set by your organization | snapshot | signed, or public | ✅ | ✅ | ✅ | ✅ | ✅ (no counts) |
 
-On `daytona`, a foreground command's output comes back as one stream, so it is all in `stdout` and `stderr` is empty. Each create builds the sandbox from `FROM <image>`. A sandbox is deleted when its TTL runs out, never left stopped.
+On `daytona`, a foreground command's output comes back as one stream, so it is all in `stdout` and `stderr` is empty. Each create builds the sandbox from `FROM <image>`. A command that hits its timeout is killed and its output is lost. A sandbox is deleted when its TTL runs out, never left stopped.
 
 More backends are planned. See [Adding a backend](CONTRIBUTING.md#adding-a-sandbox-backend).
 

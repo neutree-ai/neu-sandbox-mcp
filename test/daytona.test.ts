@@ -151,6 +151,16 @@ describe('daytona provider', () => {
     })
   })
 
+  it('reports a foreground timeout plainly', async () => {
+    const { provider } = stub((_, url) => {
+      if (url.pathname === '/api/sandbox/sb1/toolbox-proxy-url') return { body: { url: TOOLBOX } }
+      return { status: 408, body: { code: 'PROCESS_EXECUTION_TIMEOUT' } }
+    })
+    await expect(provider.exec('sb1', 'sleep 9', { timeoutSeconds: 1 })).rejects.toThrow(
+      'timed out after 1s',
+    )
+  })
+
   it('runs background commands in their own session and reads them whole', async () => {
     const { provider, requests } = stub((_method, url) => {
       if (url.pathname === '/api/sandbox/sb1/toolbox-proxy-url') return { body: { url: TOOLBOX } }
