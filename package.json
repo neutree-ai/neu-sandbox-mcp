@@ -1,0 +1,51 @@
+{
+  "name": "neu-sandbox-mcp",
+  "version": "0.1.0",
+  "description": "MCP server for remote sandboxes, with pluggable sandbox backends",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "bin": {
+    "neu-sandbox-mcp": "./dist/cli.js"
+  },
+  "files": ["dist", "README.md", "LICENSE", "NOTICE"],
+  "scripts": {
+    "build": "esbuild src/index.ts src/cli.ts --bundle --format=esm --platform=node --target=node24 --outdir=dist --packages=external && tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "test": "vitest run --dir test",
+    "prepublishOnly": "npm run build",
+    "smoke": "vitest run --dir smoke --test-timeout 180000",
+    "prepare": "husky"
+  },
+  "keywords": ["mcp", "sandbox", "code-execution", "ai-agent"],
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/neutree-ai/neu-sandbox-mcp.git"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.4.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^1.9.4",
+    "@modelcontextprotocol/client": "^2.4.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@types/node": "^25.9.9",
+    "esbuild": "^0.28.2",
+    "husky": "^9.1.7",
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.12"
+  }
+}
