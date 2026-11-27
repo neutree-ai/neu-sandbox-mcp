@@ -1,6 +1,6 @@
 {
   "name": "neu-sandbox-mcp",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "MCP server for remote sandboxes, with pluggable sandbox backends",
   "type": "module",
   "main": "./dist/index.js",
@@ -35,8 +35,8 @@
     "node": ">=22"
   },
   "dependencies": {
-    "@modelcontextprotocol/server": "^2.4.0",
-    "zod": "^4.6.7"
+    "@modelcontextprotocol/server": "^2.3.1",
+    "zod": "^4.3.6"
   },
   "devDependencies": {
     "@biomejs/biome": "^1.9.4",
