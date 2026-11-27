@@ -73,6 +73,25 @@ it(`${provider.name}: runs a background command`, async () => {
   if (commands.kind === 'cursor') expect(logs.cursor).toBeTypeOf('number')
 })
 
+it(`${provider.name}: interrupts a background command`, async () => {
+  if (!commands?.interrupt || commands.kind === 'stream') return
+  const id = sandbox!.id
+  const { commandId } = await commands.start(id, 'sleep 300')
+  await commands.interrupt(id, commandId)
+  await waitFor('the command to stop', async () => {
+    const s = await commands.status(id, commandId).catch(() => null)
+    // A backend may forget an interrupted command; that also means it stopped.
+    if (!s) return true
+    return !s.running
+  })
+  // Slim images have no ps; read every process's command line from /proc.
+  const ps = await provider.exec(
+    id,
+    "for p in /proc/[0-9]*; do tr '\\0' ' ' < $p/cmdline 2>/dev/null; echo; done",
+  )
+  expect(ps.stdout).not.toMatch(/^sleep 300/m)
+})
+
 it(`${provider.name}: resolves a preview URL`, async () => {
   if (!preview) return
   const { url } = await preview.url(sandbox!.id, 8080)

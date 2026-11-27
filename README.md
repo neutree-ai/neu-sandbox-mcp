@@ -41,6 +41,9 @@ The base tools are always there. The rest appear when the backend supports them.
 | Backend | Image | Timeout (default / max) | Background output | Preview | Metadata | Renew | List dir | Search | Replace |
 | --- | --- | --- | --- | --- | :---: | :---: | :---: | :---: | :---: |
 | [`nap`](https://github.com/neutree-ai/agent-platform) | any, entrypoint override | 1 hour / none | cursor | public (when configured) | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [`daytona`](https://www.daytona.io) | any (built from the image), entrypoint override | 1 hour / set by your organization | snapshot | signed, or public | ✅ | ✅ | ✅ | ✅ | ✅ (no counts) |
+
+On `daytona`, a foreground command's output comes back as one stream, so it is all in `stdout` and `stderr` is empty. Each create builds the sandbox from `FROM <image>`. A sandbox is deleted when its TTL runs out, never left stopped.
 
 More backends are planned. See [Adding a backend](CONTRIBUTING.md#adding-a-sandbox-backend).
 
@@ -97,6 +100,15 @@ Requires Node.js 22 or newer. The server speaks MCP over stdio.
 | `NAP_SANDBOX_URL` | Base URL of the sandbox service API. Required. |
 | `NAP_SANDBOX_TOKEN` | Bearer token for the sandbox service. Required. |
 | `NAP_SANDBOX_PUBLIC_URL` | Public URL of the sandbox service, whose host fronts the preview subdomains (`<id>-<port>.<host>`). Without it there is no preview tool. |
+
+**`daytona`**
+
+| Variable | Meaning |
+| --- | --- |
+| `DAYTONA_API_KEY` | Daytona API key. Required. |
+| `DAYTONA_API_URL` | API base URL. Defaults to `https://app.daytona.io/api`. |
+| `DAYTONA_TARGET` | Region to create sandboxes in. Defaults to the organization's. |
+| `DAYTONA_PREVIEW` | `signed` (default): sandboxes stay private and preview URLs expire after an hour. `public`: preview URLs work for anyone who has them, with no expiry. |
 
 ## Use it as a library
 
